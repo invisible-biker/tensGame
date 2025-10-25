@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        canvas {
+            border: 2px solid #333;
+            margin: 20px;
+        }
+        button {
+            background: #228b22;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 10px;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #1a6b1a;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 300px;
+            margin: 10px;
+        }
+        input[type="color"] {
+            padding: 5px;
+            font-size: 16px;
+            width: 100px;
+            height: 40px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 App Icon Generator</h1>
+    <p>Create icons for your Card Shedding Game PWA</p>
+    
+    <div>
+        <label>Background Color: <input type="color" id="bgColor" value="#228b22"></label>
+        <label>Text Color: <input type="color" id="textColor" value="#ffffff"></label>
+    </div>
+    
+    <div>
+        <label>Icon Text: <input type="text" id="iconText" value="🃏" maxlength="2"></label>
+        <p><small>Try emojis: 🃏 🎮 🎲 🎴 or letters: CG</small></p>
+    </div>
+    
+    <h3>192 x 192 Icon</h3>
+    <canvas id="canvas192" width="192" height="192"></canvas>
+    <br>
+    <button onclick="generate(192)">Generate 192x192</button>
+    <button onclick="download(192)">Download icon-192.png</button>
+    
+    <h3>512 x 512 Icon</h3>
+    <canvas id="canvas512" width="512" height="512"></canvas>
+    <br>
+    <button onclick="generate(512)">Generate 512x512</button>
+    <button onclick="download(512)">Download icon-512.png</button>
+    
+    <hr>
+    <p><strong>Instructions:</strong></p>
+    <ol style="text-align: left;">
+        <li>Choose your colors and text/emoji</li>
+        <li>Click "Generate" for each size</li>
+        <li>Click "Download" to save each icon</li>
+        <li>Place icon-192.png and icon-512.png in your game folder</li>
+    </ol>
+
+    <script>
+        function generate(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const ctx = canvas.getContext('2d');
+            const bgColor = document.getElementById('bgColor').value;
+            const textColor = document.getElementById('textColor').value;
+            const iconText = document.getElementById('iconText').value || '🃏';
+            
+            // Clear
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Add subtle gradient
+            const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+            gradient.addColorStop(0, 'rgba(255,255,255,0.1)');
+            gradient.addColorStop(1, 'rgba(0,0,0,0.1)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Draw text/emoji
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Adjust font size based on canvas size
+            const fontSize = Math.floor(size * 0.5);
+            ctx.font = `${fontSize}px Arial`;
+            
+            ctx.fillText(iconText, size/2, size/2);
+            
+            // Add border
+            ctx.strokeStyle = textColor;
+            ctx.lineWidth = size * 0.02;
+            ctx.strokeRect(0, 0, size, size);
+        }
+        
+        function download(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Generate default icons on load
+        window.onload = () => {
+            generate(192);
+            generate(512);
+        };
+        
+        // Update on color/text change
+        document.getElementById('bgColor').addEventListener('input', () => {
+            generate(192);
+            generate(512);
+        });
+        document.getElementById('textColor').addEventListener('input', () => {
+            generate(192);
+            generate(512);
+        });
+        document.getElementById('iconText').addEventListener('input', () => {
+            generate(192);
+            generate(512);
+        });
+    </script>
+</body>
+</html>
